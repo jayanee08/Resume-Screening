@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resume Screening System</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0a0f1e;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 64px 24px 48px;
+      background: linear-gradient(135deg, #0d1b3e 0%, #0a0f1e 60%);
+      border-bottom: 1px solid #1e2d50;
+    }
+    .badge {
+      display: inline-block;
+      background: #1a2f6b;
+      color: #60a5fa;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 99px;
+      margin-bottom: 20px;
+      border: 1px solid #2563eb44;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      color: #94a3b8;
+      font-size: 17px;
+      max-width: 620px;
+      margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+    .hero-chips {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: #111827;
+      border: 1px solid #1e3a5f;
+      color: #93c5fd;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+
+    /* ── SECTION WRAPPER ── */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 56px 24px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #3b82f6;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 40px;
+    }
+
+    /* ── INPUT → OUTPUT ROW ── */
+    .io-row {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .io-card {
+      background: #111827;
+      border: 1px solid #1e3a5f;
+      border-radius: 14px;
+      padding: 20px 28px;
+      min-width: 180px;
+      text-align: center;
+    }
+    .io-card .icon { font-size: 28px; margin-bottom: 8px; }
+    .io-card .label { font-size: 13px; color: #64748b; margin-bottom: 4px; }
+    .io-card .value { font-size: 15px; font-weight: 600; color: #e2e8f0; }
+    .arrow-big {
+      display: flex;
+      align-items: center;
+      font-size: 28px;
+      color: #3b82f6;
+      padding: 0 4px;
+    }
+
+    /* ── PIPELINE FLOW ── */
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+    .pipeline-step {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 0;
+      position: relative;
+    }
+    .step-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 24px 0 0;
+      position: relative;
+    }
+    .step-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      border: 2px solid;
+      z-index: 1;
+      background: #0a0f1e;
+      flex-shrink: 0;
+    }
+    .step-line {
+      width: 2px;
+      flex: 1;
+      background: linear-gradient(to bottom, #1e3a5f, #1e3a5f);
+      min-height: 32px;
+    }
+    .step-card {
+      background: #111827;
+      border: 1px solid #1e2d50;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    .step-card:hover { border-color: #3b82f6; }
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .step-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .step-tag {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .step-desc {
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .step-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid;
+    }
+
+    /* colours per agent */
+    .c-supervisor  { color: #a78bfa; border-color: #4c1d95; background: #1a0f2e; }
+    .c-parser      { color: #60a5fa; border-color: #1e3a5f; background: #0c1a2e; }
+    .c-skill       { color: #34d399; border-color: #064e3b; background: #0a1f18; }
+    .c-project     { color: #f59e0b; border-color: #451a03; background: #1c0d00; }
+    .c-experience  { color: #f87171; border-color: #450a0a; background: #1c0505; }
+    .c-ranking     { color: #c084fc; border-color: #3b0764; background: #160a26; }
+    .c-question    { color: #22d3ee; border-color: #164e63; background: #061b26; }
+
+    .circle-supervisor  { color: #a78bfa; border-color: #7c3aed; }
+    .circle-parser      { color: #60a5fa; border-color: #2563eb; }
+    .circle-skill       { color: #34d399; border-color: #059669; }
+    .circle-project     { color: #f59e0b; border-color: #d97706; }
+    .circle-experience  { color: #f87171; border-color: #dc2626; }
+    .circle-ranking     { color: #c084fc; border-color: #9333ea; }
+    .circle-question    { color: #22d3ee; border-color: #0891b2; }
+
+    .tag-supervisor  { background:#1a0f2e; color:#a78bfa; border:1px solid #4c1d95; }
+    .tag-parser      { background:#0c1a2e; color:#60a5fa; border:1px solid #1e3a5f; }
+    .tag-skill       { background:#0a1f18; color:#34d399; border:1px solid #064e3b; }
+    .tag-project     { background:#1c0d00; color:#f59e0b; border:1px solid #451a03; }
+    .tag-experience  { background:#1c0505; color:#f87171; border:1px solid #450a0a; }
+    .tag-ranking     { background:#160a26; color:#c084fc; border:1px solid #3b0764; }
+    .tag-question    { background:#061b26; color:#22d3ee; border:1px solid #164e63; }
+    .tag-hitl        { background:#1a1000; color:#fbbf24; border:1px solid #92400e; }
+
+    /* ── HITL FLOW CARD ── */
+    .hitl-card {
+      background: #0e1a28;
+      border: 1px solid #1e3a5f;
+      border-left: 4px solid #0891b2;
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 32px;
+    }
+    .hitl-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #22d3ee;
+      margin-bottom: 8px;
+    }
+    .hitl-sub {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .hitl-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hitl-btn {
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid;
+    }
+    .hitl-accept { background:#052e16; color:#4ade80; border-color:#166534; }
+    .hitl-reject { background:#1c0505; color:#f87171; border-color:#991b1b; }
+    .hitl-modify { background:#1a1000; color:#fbbf24; border-color:#92400e; }
+
+    /* ── SCORE WEIGHTS ── */
+    .weights {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .weight-card {
+      background: #111827;
+      border: 1px solid #1e2d50;
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .weight-pct {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .weight-label { font-size: 14px; color: #94a3b8; margin-top: 4px; }
+    .weight-bar {
+      height: 4px;
+      border-radius: 99px;
+      margin-top: 8px;
+      background: currentColor;
+      opacity: 0.4;
+    }
+
+    /* ── RECOMMENDATIONS ── */
+    .rec-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+    .rec-card {
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid transparent;
+      text-align: center;
+    }
+    .rec-card .rec-label { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .rec-card .rec-range { font-size: 13px; }
+
+    /* ── API ENDPOINTS ── */
+    .api-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .api-table th {
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #475569;
+      border-bottom: 1px solid #1e2d50;
+    }
+    .api-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #111827;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    .api-table tr:last-child td { border-bottom: none; }
+    .api-table tr:hover td { background: #0d1525; }
+    .method {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: monospace;
+      white-space: nowrap;
+    }
+    .method-get  { background:#0a1f18; color:#34d399; border:1px solid #064e3b; }
+    .method-post { background:#0c1a2e; color:#60a5fa; border:1px solid #1e3a5f; }
+    .endpoint-url {
+      font-family: monospace;
+      font-size: 13px;
+      color: #f1f5f9;
+    }
+    .endpoint-desc { color: #64748b; margin-top: 4px; font-size: 13px; }
+    .endpoint-note { color: #475569; font-size: 12px; margin-top: 3px; }
+
+    /* ── URL CALLOUT ── */
+    .url-callout {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .url-box {
+      background: #111827;
+      border: 1px solid #1e3a5f;
+      border-radius: 12px;
+      padding: 16px 20px;
+      flex: 1;
+      min-width: 220px;
+    }
+    .url-label { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #3b82f6; margin-bottom: 6px; }
+    .url-value { font-family: monospace; font-size: 15px; color: #22d3ee; font-weight: 600; }
+    .url-sub   { font-size: 12px; color: #475569; margin-top: 4px; }
+
+    /* ── SESSION STATE TABLE ── */
+    .state-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .state-table th {
+      text-align: left;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #475569;
+      border-bottom: 1px solid #1e2d50;
+    }
+    .state-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #111827;
+      vertical-align: top;
+    }
+    .state-table tr:hover td { background: #0d1525; }
+    .state-key { font-family: monospace; color: #22d3ee; font-size: 13px; }
+    .state-type { font-family: monospace; color: #a78bfa; font-size: 12px; }
+    .state-who  { color: #f59e0b; font-size: 12px; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 32px;
+      border-top: 1px solid #1e2d50;
+      color: #334155;
+      font-size: 13px;
+    }
+
+    @media (max-width: 640px) {
+      .pipeline-step { grid-template-columns: 56px 1fr; }
+      .step-left { padding-right: 12px; }
+      .arrow-big { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="badge">AI Pipeline</div>
+  <h1>Resume Screening System</h1>
+  <p>A LangGraph multi-agent pipeline that evaluates and ranks candidate resumes against a Job Description — with Human-in-the-Loop question review.</p>
+  <div class="hero-chips">
+    <span class="chip">7 AI Agents</span>
+    <span class="chip">LangGraph</span>
+    <span class="chip">ReAct Pattern</span>
+    <span class="chip">HITL Review</span>
+    <span class="chip">FastAPI + Streamlit</span>
+    <span class="chip">GPT-4o-mini</span>
+  </div>
+</div>
+
+<!-- ══ INPUT → OUTPUT ════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-label">How It Works</div>
+  <div class="section-title">Give a Resume + JD — Get a Full Evaluation</div>
+
+  <div class="io-row">
+    <div class="io-card">
+      <div class="icon">📄</div>
+      <div class="label">Input 1</div>
+      <div class="value">Resume (PDF / DOCX / TXT / Image)</div>
+    </div>
+    <div class="arrow-big">+</div>
+    <div class="io-card">
+      <div class="icon">📋</div>
+      <div class="label">Input 2</div>
+      <div class="value">Job Description</div>
+    </div>
+    <div class="arrow-big">+</div>
+    <div class="io-card">
+      <div class="icon">❓</div>
+      <div class="label">Input 3 (optional)</div>
+      <div class="value">Question Types: Aptitude · Coding · Interview</div>
+    </div>
+    <div class="arrow-big">→</div>
+    <div class="io-card" style="border-color:#22c55e44;">
+      <div class="icon">🏆</div>
+      <div class="label">Output</div>
+      <div class="value">Score · Recommendation · Report · Questions</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PIPELINE FLOW ════════════════════════════════════════════════════ -->
+<div class="section" style="padding-top:0;">
+  <div class="section-label">Agent Pipeline</div>
+  <div class="section-title">7 Agents. One Shared State.</div>
+
+  <div class="pipeline">
+
+    <!-- SUPERVISOR -->
+    <div class="pipeline-step">
+      <div class="step-left">
+        <div class="step-circle circle-supervisor">S</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-name">Supervisor</div>
+          <span class="step-tag tag-supervisor">Router</span>
+          <span class="step-tag" style="background:#111827;color:#475569;border:1px solid #1e2d50;">Runs after every agent</span>
+        </div>
+        <div class="step-desc">Runs first and after every specialist agent. Checks what's been filled in state and decides who runs next. No LLM — pure waterfall logic with a 10-call safety abort. Also handles the Question Generator routing: skips for Reject candidates, enforces max 3 modify loops, routes to END on accept/reject.</div>
+        <div class="step-pills">
+          <span class="pill c-supervisor">Waterfall routing</span>
+          <span class="pill c-supervisor">No LLM cost</span>
+          <span class="pill c-supervisor">Abort on error</span>
+          <span class="pill c-supervisor">HITL loop control</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESUME PARSER -->
+    <div class="pipeline-step">
+      <div class="step-left">
+        <div class="step-circle circle-parser">1</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-name">Resume Parser Agent</div>
+          <span class="step-tag tag-parser">Agent 1</span>
+        </div>
+        <div class="step-desc">Extracts structured data from the raw resume using a ReAct loop (Reason → Act → Observe, up to 5 iterations). Only sees the resume — JD is intentionally excluded to avoid hallucinating skills. Distinguishes GitHub URLs from portfolio/Netlify/Vercel URLs.</div>
+        <div class="step-pills">
+          <span class="pill c-parser">Name &amp; Skills</span>
+          <span class="pill c-parser">Projects</span>
+          <span class="pill c-parser">GitHub URL</span>
+          <span class="pill c-parser">Portfolio URLs</span>
+          <span class="pill c-parser">Education</span>
+          <span class="pill c-parser">Experience Years</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SKILL INTELLIGENCE -->
+    <div class="pipeline-step">
+      <div class="step-left">
+        <div class="step-circle circle-skill">2</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-name">Skill Intelligence Agent</div>
+          <span class="step-tag tag-skill">Agent 2</span>
+        </div>
+        <div class="step-desc">Semantic matching — not keywords. Calls the <code style="color:#22d3ee;background:#061b26;padding:1px 6px;border-radius:4px;">assess_skill_compatibility</code> LangChain tool which uses LLM domain knowledge to classify each JD skill. Knows MySQL ≈ PostgreSQL, AWS ≈ Azure, and Java ≠ Excel. Score = sum(weights) / len(JD skills) × 100.</div>
+        <div class="step-pills">
+          <span class="pill c-skill">Exact → 100%</span>
+          <span class="pill c-skill">Related → 65%</span>
+          <span class="pill c-skill">Partial → 45%</span>
+          <span class="pill c-skill">Missing → 0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT ASSESSMENT -->
+    <div class="pipeline-step">
+      <div class="step-left">
+        <div class="step-circle circle-project">3</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-name">Project Assessment Agent</div>
+          <span class="step-tag tag-project">Agent 3</span>
+        </div>
+        <div class="step-desc">Two completely independent LLM calls. <strong style="color:#f1f5f9">Call A</strong> — GitHub verification via ReAct loop using <code style="color:#22d3ee;background:#061b26;padding:1px 6px;border-radius:4px;">fetch_github_repos</code> and <code style="color:#22d3ee;background:#061b26;padding:1px 6px;border-radius:4px;">score_git_repository</code> tools (max 3 README reads). <strong style="color:#f1f5f9">Call B</strong> — Project scoring from resume alone, GitHub data never passed in. Two-step: reason → extract score.</div>
+        <div class="step-pills">
+          <span class="pill c-project">GitHub verification</span>
+          <span class="pill c-project">Technical depth score</span>
+          <span class="pill c-project">5 scoring dimensions</span>
+          <span class="pill c-project">Complexity: High / Med / Low</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE VALIDATION -->
+    <div class="pipeline-step">
+      <div class="step-left">
+        <div class="step-circle circle-experience">4</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-name">Experience Validation Agent</div>
+          <span class="step-tag tag-experience">Agent 4</span>
+        </div>
+        <div class="step-desc">Scores relevance of work experience to the JD role — not just total years. Only counts roles that are relevant to the JD domain. Freshers score 30–49 (not penalised for having no work history). Two-step: reason first, extract structured result second.</div>
+        <div class="step-pills">
+          <span class="pill c-experience">Relevant years</span>
+          <span class="pill c-experience">Relevance score 0–100</span>
+          <span class="pill c-experience">Fresher-friendly</span>
+          <span class="pill c-experience">No graduation-year math</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINAL RANKING -->
+    <div class="pipeline-step">
+      <div class="step-left">
+        <div class="step-circle circle-ranking">5</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-name">Final Ranking Agent</div>
+          <span class="step-tag tag-ranking">Agent 5</span>
+        </div>
+        <div class="step-desc">Reads all 4 previous agent outputs. <strong style="color:#f1f5f9">Step 1</strong> — generates a full 8-section Markdown evaluation report (Executive Summary, Score Breakdown, Skill/Project/Experience Analysis, Strengths, Areas for Development, Hiring Recommendation). <strong style="color:#f1f5f9">Step 2</strong> — extracts structured fields from the report. Report stored for download.</div>
+        <div class="step-pills">
+          <span class="pill c-ranking">Weighted final score</span>
+          <span class="pill c-ranking">Hire recommendation</span>
+          <span class="pill c-ranking">Strengths &amp; concerns</span>
+          <span class="pill c-ranking">Downloadable MD report</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION GENERATOR -->
+    <div class="pipeline-step">
+      <div class="step-left">
+        <div class="step-circle circle-question">6</div>
+        <div class="step-line" style="background:transparent;"></div>
+      </div>
+      <div class="step-card" style="border-color:#0891b244;">
+        <div class="step-header">
+          <div class="step-name">Question Generator Agent</div>
+          <span class="step-tag tag-question">Agent 6</span>
+          <span class="step-tag tag-hitl">HITL</span>
+        </div>
+        <div class="step-desc">Only runs for Hire / Consider / Strong Hire candidates when question types are selected. Two-step: free-text generation → structured extraction into <code style="color:#22d3ee;background:#061b26;padding:1px 6px;border-radius:4px;">GeneratedQuestions</code> schema. After generation, calls <code style="color:#22d3ee;background:#061b26;padding:1px 6px;border-radius:4px;">interrupt()</code> — graph pauses for human review. User can Accept, Reject, or Modify (up to 3 loops). Modify uses a MODIFICATION REQUEST that overrides the JD-anchored default — enables general math / domain-agnostic questions.</div>
+        <div class="step-pills">
+          <span class="pill c-question">Aptitude MCQ (4 options)</span>
+          <span class="pill c-question">Coding problems</span>
+          <span class="pill c-question">Personalised interview Qs</span>
+          <span class="pill c-question">Max 3 modify loops</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ HITL FLOW ════════════════════════════════════════════════════════ -->
+<div style="background:#080d1a; border-top:1px solid #1e2d50; border-bottom:1px solid #1e2d50;">
+  <div class="section">
+    <div class="section-label">Human-in-the-Loop</div>
+    <div class="section-title">You Review Before Questions Are Finalised</div>
+
+    <div class="hitl-card">
+      <div class="hitl-title">⏸ Graph Pauses at interrupt()</div>
+      <div class="hitl-sub">After the Question Generator generates questions, the LangGraph pipeline calls <code style="color:#22d3ee">interrupt()</code>. The graph pauses — all prior agent results (skills, projects, experience, final ranking) remain visible in their tabs. The Questions tab shows a review panel instead of finalized questions. The graph resumes only when the user makes a decision.</div>
+      <div class="hitl-actions">
+        <span class="hitl-btn hitl-accept">✓ Accept — finalise questions as-is</span>
+        <span class="hitl-btn hitl-reject">✗ Reject — discard all questions</span>
+        <span class="hitl-btn hitl-modify">✎ Modify — regenerate with instruction</span>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px;">
+      <div class="io-card" style="text-align:left;">
+        <div style="font-size:13px;color:#22d3ee;font-weight:700;margin-bottom:10px;">Single Resume Mode</div>
+        <div style="font-size:14px;color:#94a3b8;line-height:2;">Inline HITL panel in the Questions tab. Session state keys: <code style="color:#22d3ee">hitl_pending</code>, <code style="color:#22d3ee">hitl_thread_id</code>, <code style="color:#22d3ee">hitl_questions</code>.</div>
+      </div>
+      <div class="io-card" style="text-align:left;">
+        <div style="font-size:13px;color:#22d3ee;font-weight:700;margin-bottom:10px;">Batch Mode</div>
+        <div style="font-size:14px;color:#94a3b8;line-height:2;">Per-candidate HITL via <code style="color:#22d3ee">hitl_pending_map</code> dict keyed by <code style="color:#22d3ee">"{idx}_{filename}"</code>. All files processed before UI renders — no early exit from loop.</div>
+      </div>
+      <div class="io-card" style="text-align:left;">
+        <div style="font-size:13px;color:#22d3ee;font-weight:700;margin-bottom:10px;">Modify Loop</div>
+        <div style="font-size:14px;color:#94a3b8;line-height:2;">Type a modification instruction (e.g. "Add 4 general maths questions"). Supervisor re-routes to Question Generator. Max 3 loops, then forced END with last questions.</div>
+      </div>
+      <div class="io-card" style="text-align:left;">
+        <div style="font-size:13px;color:#f59e0b;font-weight:700;margin-bottom:10px;">Checkpointer</div>
+        <div style="font-size:14px;color:#94a3b8;line-height:2;"><code style="color:#22d3ee">MemorySaver</code> singleton preserves thread state across Streamlit reruns. Modules reloaded once per Run click — never per file — to keep checkpoints alive.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCORE WEIGHTS ════════════════════════════════════════════════════ -->
+<div style="background:#0a0f1e;">
+  <div class="section">
+    <div class="section-label">Scoring Formula</div>
+    <div class="section-title">Final Score = Weighted Average</div>
+    <div class="weights">
+      <div class="weight-card">
+        <div>
+          <div class="weight-pct" style="color:#f59e0b;">40%</div>
+          <div class="weight-label">Project Quality</div>
+          <div class="weight-bar" style="color:#f59e0b; width:40%;"></div>
+        </div>
+      </div>
+      <div class="weight-card">
+        <div>
+          <div class="weight-pct" style="color:#34d399;">35%</div>
+          <div class="weight-label">Skill Match</div>
+          <div class="weight-bar" style="color:#34d399; width:35%;"></div>
+        </div>
+      </div>
+      <div class="weight-card">
+        <div>
+          <div class="weight-pct" style="color:#f87171;">25%</div>
+          <div class="weight-label">Experience Relevance</div>
+          <div class="weight-bar" style="color:#f87171; width:25%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RECOMMENDATIONS ══════════════════════════════════════════════════ -->
+<div style="background:#080d1a; border-top:1px solid #1e2d50; border-bottom:1px solid #1e2d50;">
+  <div class="section">
+    <div class="section-label">Final Output</div>
+    <div class="section-title">Every Candidate Gets a Verdict</div>
+    <div class="rec-row">
+      <div class="rec-card" style="background:#052e16; border-color:#166534;">
+        <div class="rec-label" style="color:#4ade80;">Strong Hire</div>
+        <div class="rec-range" style="color:#86efac;">Score 80–100</div>
+        <div style="font-size:12px;color:#4ade8088;margin-top:8px;">Questions generated if selected</div>
+      </div>
+      <div class="rec-card" style="background:#0c1a3b; border-color:#1d4ed8;">
+        <div class="rec-label" style="color:#60a5fa;">Hire</div>
+        <div class="rec-range" style="color:#93c5fd;">Score 65–79</div>
+        <div style="font-size:12px;color:#60a5fa88;margin-top:8px;">Questions generated if selected</div>
+      </div>
+      <div class="rec-card" style="background:#1c1208; border-color:#92400e;">
+        <div class="rec-label" style="color:#fcd34d;">Consider</div>
+        <div class="rec-range" style="color:#fde68a;">Score 45–64</div>
+        <div style="font-size:12px;color:#fcd34d88;margin-top:8px;">Questions generated if selected</div>
+      </div>
+      <div class="rec-card" style="background:#1c0505; border-color:#991b1b;">
+        <div class="rec-label" style="color:#f87171;">Reject</div>
+        <div class="rec-range" style="color:#fca5a5;">Score 0–44</div>
+        <div style="font-size:12px;color:#f8717188;margin-top:8px;">Question generation skipped</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ API ENDPOINTS ════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-label">REST API</div>
+  <div class="section-title">Access Everything via FastAPI</div>
+
+  <div class="url-callout">
+    <div class="url-box">
+      <div class="url-label">Streamlit Dashboard</div>
+      <div class="url-value">http://localhost:8501</div>
+      <div class="url-sub">Run: streamlit run ui/resume_dashboard.py</div>
+    </div>
+    <div class="url-box">
+      <div class="url-label">FastAPI Server</div>
+      <div class="url-value">http://localhost:8000</div>
+      <div class="url-sub">Run: uvicorn api.server:app --reload --port 8000</div>
+    </div>
+    <div class="url-box">
+      <div class="url-label">Swagger UI (interactive docs)</div>
+      <div class="url-value">http://localhost:8000/docs</div>
+      <div class="url-sub">Try every endpoint directly in the browser</div>
+    </div>
+    <div class="url-box">
+      <div class="url-label">ReDoc (alternative docs)</div>
+      <div class="url-value">http://localhost:8000/redoc</div>
+      <div class="url-sub">Clean, readable API reference</div>
+    </div>
+  </div>
+
+  <div style="background:#111827; border:1px solid #1e2d50; border-radius:14px; overflow:hidden;">
+    <table class="api-table">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="method method-get">GET</span></td>
+          <td>
+            <div class="endpoint-url">/health</div>
+            <div class="endpoint-note">http://localhost:8000/health</div>
+          </td>
+          <td>
+            <div>Health check — returns model name and timestamp</div>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="method method-post">POST</span></td>
+          <td>
+            <div class="endpoint-url">/screen</div>
+            <div class="endpoint-note">Body: resume_text, jd_text, question_types[]</div>
+          </td>
+          <td>
+            <div>Screen a resume from plain text. Supports optional question generation — HITL is auto-accepted (REST has no interactive session).</div>
+            <div class="endpoint-note">Returns: parsed_resume, skill_match, project_assessment, experience_validation, final_ranking, questions</div>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="method method-post">POST</span></td>
+          <td>
+            <div class="endpoint-url">/screen/upload</div>
+            <div class="endpoint-note">Multipart: resume_file + jd_text</div>
+          </td>
+          <td>
+            <div>Screen a single resume file (PDF / DOCX / TXT). Text extracted server-side. question_types defaults to [] — use /screen for question generation.</div>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="method method-post">POST</span></td>
+          <td>
+            <div class="endpoint-url">/screen/upload/batch</div>
+            <div class="endpoint-note">Multipart: resume_files[] + jd_text</div>
+          </td>
+          <td>
+            <div>Screen multiple files against one JD. Sequential processing. Returns total, successful, failed counts and per-file results list.</div>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="method method-get">GET</span></td>
+          <td>
+            <div class="endpoint-url">/screen/stream</div>
+            <div class="endpoint-note">Query: resume_text, jd_text</div>
+          </td>
+          <td>
+            <div>Server-Sent Events stream — each agent's output arrives as it completes. No HITL, no question generation.</div>
+            <div class="endpoint-note">Event format: data: {"agent": "...", "status": "completed", "data": {...}}</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ SHARED STATE ══════════════════════════════════════════════════════ -->
+<div style="background:#080d1a; border-top:1px solid #1e2d50; border-bottom:1px solid #1e2d50;">
+  <div class="section">
+    <div class="section-label">Shared State</div>
+    <div class="section-title">ResumeScreeningState — The Shared Baton</div>
+    <p style="color:#64748b;font-size:14px;margin-bottom:28px;max-width:680px;line-height:1.6;">Every agent reads from and writes to this single TypedDict. LangGraph merges partial state updates after each node. <code style="color:#22d3ee;background:#061b26;padding:1px 6px;border-radius:4px;">agent_steps</code> and <code style="color:#22d3ee;background:#061b26;padding:1px 6px;border-radius:4px;">errors</code> use <code style="color:#22d3ee;background:#061b26;padding:1px 6px;border-radius:4px;">Annotated[list, operator.add]</code> — they append, never overwrite.</p>
+
+    <div style="background:#111827; border:1px solid #1e2d50; border-radius:14px; overflow:hidden;">
+      <table class="state-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Who fills it</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="state-key">resume_text</td>
+            <td class="state-type">str</td>
+            <td class="state-who">Pipeline runner</td>
+            <td style="color:#94a3b8">Raw text extracted from resume file</td>
+          </tr>
+          <tr>
+            <td class="state-key">jd_text</td>
+            <td class="state-type">str</td>
+            <td class="state-who">Pipeline runner</td>
+            <td style="color:#94a3b8">Job description text</td>
+          </tr>
+          <tr>
+            <td class="state-key">parsed_resume</td>
+            <td class="state-type">dict</td>
+            <td class="state-who">Resume Parser</td>
+            <td style="color:#94a3b8">name, skills, experience_years, projects, github_url, portfolio_urls, education, graduation_year</td>
+          </tr>
+          <tr>
+            <td class="state-key">skill_match</td>
+            <td class="state-type">dict</td>
+            <td class="state-who">Skill Intelligence</td>
+            <td style="color:#94a3b8">match_score, matched_skills, partial_skills, partial_details, missing_skills, jd_skills_extracted</td>
+          </tr>
+          <tr>
+            <td class="state-key">project_assessment</td>
+            <td class="state-type">dict</td>
+            <td class="state-who">Project Assessment</td>
+            <td style="color:#94a3b8">project_score, complexity, score_justification, verified_count, verification_ratio, git_feedback</td>
+          </tr>
+          <tr>
+            <td class="state-key">experience_validation</td>
+            <td class="state-type">dict</td>
+            <td class="state-who">Experience Validation</td>
+            <td style="color:#94a3b8">consistency_score, relevant_years, summary, warnings</td>
+          </tr>
+          <tr>
+            <td class="state-key">final_ranking</td>
+            <td class="state-type">dict</td>
+            <td class="state-who">Final Ranking</td>
+            <td style="color:#94a3b8">final_score, recommendation, hiring_summary, strengths, concerns, report (full markdown)</td>
+          </tr>
+          <tr>
+            <td class="state-key">question_types</td>
+            <td class="state-type">list[str]</td>
+            <td class="state-who">Pipeline runner</td>
+            <td style="color:#94a3b8">["aptitude", "coding", "interview"] — any subset. Empty = skip question generation</td>
+          </tr>
+          <tr>
+            <td class="state-key">questions</td>
+            <td class="state-type">dict</td>
+            <td class="state-who">Question Generator</td>
+            <td style="color:#94a3b8">aptitude (MCQ list), coding (problem list), interview (Q+listen_for list)</td>
+          </tr>
+          <tr>
+            <td class="state-key">hitl_action</td>
+            <td class="state-type">str</td>
+            <td class="state-who">Question Generator</td>
+            <td style="color:#94a3b8">"accept" | "reject" | "modify" | "" — set after interrupt resumes</td>
+          </tr>
+          <tr>
+            <td class="state-key">modification_instruction</td>
+            <td class="state-type">str</td>
+            <td class="state-who">UI → resume</td>
+            <td style="color:#94a3b8">User's modification text (e.g. "Add 4 general maths questions")</td>
+          </tr>
+          <tr>
+            <td class="state-key">modification_count</td>
+            <td class="state-type">int</td>
+            <td class="state-who">Question Generator</td>
+            <td style="color:#94a3b8">Number of modify loops used. Max 3 before Supervisor forces END.</td>
+          </tr>
+          <tr>
+            <td class="state-key">agent_steps</td>
+            <td class="state-type">list[str] (append-only)</td>
+            <td class="state-who">All agents</td>
+            <td style="color:#94a3b8">Full ordered audit trail — every agent decision logged here</td>
+          </tr>
+          <tr>
+            <td class="state-key">errors</td>
+            <td class="state-type">list[str] (append-only)</td>
+            <td class="state-who">All agents</td>
+            <td style="color:#94a3b8">Non-fatal errors logged without stopping the pipeline</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TECH STACK ════════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-label">Tech Stack</div>
+  <div class="section-title">How It's Built</div>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px;">
+
+    <div class="io-card" style="text-align:left;">
+      <div style="font-size:13px;color:#3b82f6;font-weight:700;margin-bottom:10px;">Orchestration</div>
+      <div style="font-size:14px;color:#94a3b8;line-height:2;">LangGraph · StateGraph · interrupt() · Command · MemorySaver</div>
+    </div>
+    <div class="io-card" style="text-align:left;">
+      <div style="font-size:13px;color:#34d399;font-weight:700;margin-bottom:10px;">LLM</div>
+      <div style="font-size:14px;color:#94a3b8;line-height:2;">OpenAI GPT-4o-mini · with_structured_output() · ReAct pattern</div>
+    </div>
+    <div class="io-card" style="text-align:left;">
+      <div style="font-size:13px;color:#f59e0b;font-weight:700;margin-bottom:10px;">File Parsing</div>
+      <div style="font-size:14px;color:#94a3b8;line-height:2;">PyMuPDF (embedded text) · PaddleOCR (scanned pages) · python-docx · OpenCV</div>
+    </div>
+    <div class="io-card" style="text-align:left;">
+      <div style="font-size:13px;color:#a78bfa;font-weight:700;margin-bottom:10px;">Schemas</div>
+      <div style="font-size:14px;color:#94a3b8;line-height:2;">Pydantic v2 · pydantic-settings · BaseSettings (.env loading)</div>
+    </div>
+    <div class="io-card" style="text-align:left;">
+      <div style="font-size:13px;color:#c084fc;font-weight:700;margin-bottom:10px;">Interfaces</div>
+      <div style="font-size:14px;color:#94a3b8;line-height:2;">FastAPI (REST + SSE) · Uvicorn · Streamlit (dark-theme UI)</div>
+    </div>
+    <div class="io-card" style="text-align:left;">
+      <div style="font-size:13px;color:#22d3ee;font-weight:700;margin-bottom:10px;">External APIs</div>
+      <div style="font-size:14px;color:#94a3b8;line-height:2;">GitHub REST API v3 · GITHUB_TOKEN for higher rate limits</div>
+    </div>
+
+  </div>
+</div>
+
+<footer>Resume Screening System &nbsp;·&nbsp; LangGraph 7-Agent Pipeline &nbsp;·&nbsp; Human-in-the-Loop Question Review</footer>
+
+</body>
+</html>
